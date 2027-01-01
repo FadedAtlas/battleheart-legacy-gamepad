@@ -12,6 +12,8 @@ namespace BHLGamepad
     {
         public static bool WantSelect, WantCycle, WantClear;
         public static Target Candidate;
+        /// <summary>Whether RT has an enemy to go to.</summary>
+        public static bool CanCycle;
         static bool moving, mapMoving;
         static MotherBrain_Ground movingIn;
 
@@ -21,12 +23,14 @@ namespace BHLGamepad
             var g = __instance;
             Pad.Poll();
             if (movingIn != g) { moving = false; movingIn = g; }
-            if (!Pad.Using || Pad.Context != Ctx.Field) { Candidate = null; StopMoving(g); return; }
+            if (!Pad.Using || Pad.Context != Ctx.Field) { Candidate = null; CanCycle = false; StopMoving(g); return; }
 
             Move(g);
             Candidate = Pick(g, false);
+            var next = Pick(g, true);
+            CanCycle = next;
             if (WantClear) Clear(g);
-            else if (WantCycle) { var t = Pick(g, true); if (t) Select(g, t); }
+            else if (WantCycle) { if (next) Select(g, next); }
             else if (WantSelect)
             {
                 // With nothing else in view, A goes back to the current foe even if it is off screen.
@@ -86,7 +90,7 @@ namespace BHLGamepad
                 g.playerAgent.SetDestination(g.playerTransform.position);
         }
 
-        static bool Attackable(MotherBrain_Ground g, Target t) { return t.hostile || g.crazyMode; }
+        public static bool Attackable(MotherBrain_Ground g, Target t) { return t.hostile || g.crazyMode; }
 
         static Target Pick(MotherBrain_Ground g, bool cycle)
         {

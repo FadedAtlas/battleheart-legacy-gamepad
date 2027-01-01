@@ -13,12 +13,12 @@ using UnityEngine;
 
 namespace BHLGamepad
 {
-    [BepInPlugin("bhl.gamepad", "Battleheart Legacy Gamepad", "1.0.1")]
+    [BepInPlugin("bhl.gamepad", "Battleheart Legacy Gamepad", "1.1.0")]
     public class Plugin : BaseUnityPlugin
     {
         public static ManualLogSource Log;
         public static ConfigEntry<float> DeadZone, CursorSpeed;
-        public static ConfigEntry<bool> ShowPrompts, IgnoreMouseClicksFromTriggers, IgnoreKeysFromButtons;
+        public static ConfigEntry<bool> ShowPrompts, ShowLegend, IgnoreMouseClicksFromTriggers, IgnoreKeysFromButtons;
 
         void Awake()
         {
@@ -26,6 +26,7 @@ namespace BHLGamepad
             DeadZone = Config.Bind("Sticks", "DeadZone", 0.24f, new ConfigDescription("Stick dead zone", new AcceptableValueRange<float>(0.05f, 0.9f)));
             CursorSpeed = Config.Bind("Sticks", "CursorSpeed", 0.9f, new ConfigDescription("Menu cursor speed, in screen heights per second", new AcceptableValueRange<float>(0.2f, 3f)));
             ShowPrompts = Config.Bind("Display", "ShowPrompts", true, "Draw button prompts while a controller is in use");
+            ShowLegend = Config.Bind("Display", "ShowLegend", true, "List the buttons you can use right now in the bottom left corner, while a controller is in use");
             IgnoreMouseClicksFromTriggers = Config.Bind("Triggers", "IgnoreMouseClicksFromTriggers", true,
                 "With a keyboard/mouse controller layout in Steam, pressing RT also sends a left click and LT a right click.\n"
                 + "So when you press RT to target an enemy, your character also walks off to where you last aimed\n"

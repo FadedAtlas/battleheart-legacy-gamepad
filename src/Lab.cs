@@ -71,12 +71,30 @@ namespace BHLGamepad
                     }
                 File.WriteAllText(Path.Combine(Dir, "dialogs"), w.ToString());
             }
+            else if (a[0] == "skills")
+            {
+                var db = UnityEngine.Object.FindObjectOfType<Database>();
+                db.skillCount = 8;
+                for (int i = 0; i < 8; i++) { int k = i < 6 ? i : i + 1; db.equippedSkills[i] = (SkillName)k; db.skills[k].currentRank = Mathf.Max(0, db.skills[k].currentRank); }
+                if (Pad.Ground) { Pad.Ground.showActionBar = true; Pad.Ground.ShowActionBar(); }
+            }
+            else if (a[0] == "friend")   // stand next to the n-th talker, merchant or chest
+            {
+                int n = int.Parse(a[1]); var g = Pad.Ground;
+                foreach (var t in g.targetArray)
+                    if (t && t.gameObject.activeInHierarchy && !t.hostile && !t.hidden && !t.pet && t.myState != TargetState.waiting && t.myState != TargetState.dead && n-- == 0)
+                    {
+                        UnityEngine.AI.NavMeshHit h;
+                        if (UnityEngine.AI.NavMesh.SamplePosition(t.myTransform.position + Vector3.back * 4f, out h, 8f, g.playerAgent.areaMask)) g.playerAgent.Warp(h.position);
+                    }
+            }
             else if (a[0] == "heal") { foreach (var t in Pad.Ground.targetArray) if (t && t.hostile && t.health > 0f) t.health = float.Parse(a[1]); }
             else if (a[0] == "shot") ScreenCapture.CaptureScreenshot(a[1]);
             else if (a[0] == "dump")
             {
                 var g = Pad.Ground;
                 string t = "scene=" + SceneManager.GetActiveScene().name + " ctx=" + Pad.Context + " using=" + Pad.Using + " cursor=" + Pad.Cursor + " on=" + Pad.CursorOn + " picker=" + NamePad.On + " key=" + NamePad.Row + "/" + NamePad.Col + " up=" + NamePad.Upper + " name=[" + NamePad.Text + "]";
+                t += " legend=["; foreach (var l in Legend.Lines) t += string.Join("/", l.Keys) + ":" + l.Label + "; "; t += "]";
                 var fi = UnityEngine.Object.FindObjectOfType<MotherBrain_FileIO>();
                 Vector2 nb; if (fi) t += " page=" + Priv.Get<int>(fi, "currentPage") + " label=[" + fi.PCNameText.text + "] box=" + (Pad.NameBox(out nb) ? nb.ToString() : "-") + " saved=[" + Priv.Get<Database>(fi, "DB").playerName + "] slots=" + fi.totalSaveSlots;
                 if (g && Pad.Context == Ctx.Talk && g.playerTarget && g.actionBarState == ActionBarState.talk)

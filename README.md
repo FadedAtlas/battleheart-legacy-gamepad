@@ -25,6 +25,8 @@ BepInEx 5 plugin that adds XInput controller support to Battleheart Legacy. No g
 | World map | Left stick, A | Travel, enter the location |
 | | Y or Back / Start | Inventory / options |
 
+A small list in the bottom left corner shows which buttons you can use at the moment. Set `ShowLegend = false` in the config to hide it.
+
 Settings are in `BepInEx/config/bhl.gamepad.cfg`, which can be edited before the first run (in this repo: `dist/BepInEx/config/bhl.gamepad.cfg`). When updating, skip that file to keep your settings. If it is missing, the plugin creates it with the defaults.
 
 `IgnoreMouseClicksFromTriggers` (on by default) keeps LT and RT working as gamepad buttons and only drops the extra mouse clicks that Steam Input's keyboard/mouse layouts send together with them; without it, targeting with RT also walks to the hidden cursor. Set it to `false` to let those clicks through.

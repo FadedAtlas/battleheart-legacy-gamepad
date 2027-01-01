@@ -39,6 +39,8 @@ namespace BHLGamepad
         static int filesPage = -1;
 
         public static MotherBrain_Ground Ground { get { return ground; } }
+        public static MotherBrain_Map Map { get { return map; } }
+        public static MotherBrain_FileIO Files { get { return files; } }
 
         public static bool Held(Btn b) { return (cur.Buttons & (ushort)b) != 0; }
         public static bool Pressed(Btn b) { return Held(b) && (prev.Buttons & (ushort)b) == 0; }
@@ -395,7 +397,7 @@ namespace BHLGamepad
         }
 
         /// <summary>Replies that are only an icon have nothing to preview: the game says them on the first press.</summary>
-        static bool Immediate(MotherBrain_Ground g, int slot)
+        public static bool Immediate(MotherBrain_Ground g, int slot)
         {
             // By slot, not by dialogFunctions[slot], because that is what the game checks.
             var r = g.DB.dialog.dialog[g.playerTarget.myDialog].exchanges[g.playerTarget.currentExchange].responses[slot];

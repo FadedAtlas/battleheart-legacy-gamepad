@@ -8,8 +8,8 @@ namespace BHLGamepad
     /// <summary>Cursor and button prompts.</summary>
     static class Overlay
     {
-        static Texture2D ring, disc;
-        static GUIStyle text;
+        static Texture2D ring, disc, dot;
+        static GUIStyle text, label;
         static readonly string[] Skill = { "X", "Y", "B", "RB" };
 
         static Texture2D Circle(int n, float inner)
@@ -61,11 +61,14 @@ namespace BHLGamepad
             {
                 ring = Circle(64, 0.72f);
                 disc = Circle(64, 0f);
+                dot = Circle(32, 0f);   // legend badges are small, and a big circle shrunk that far gets rough edges
                 text = new GUIStyle { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 text.normal.textColor = Color.white;
+                label = new GUIStyle(text) { alignment = TextAnchor.MiddleLeft };
             }
             GUI.depth = -1000;
             if (Plugin.ShowPrompts.Value) Prompts();
+            if (Plugin.ShowLegend.Value) Keys();
             if (NamePad.On) Letters();
             if (Pad.CursorOn)
             {
@@ -75,6 +78,75 @@ namespace BHLGamepad
                 Tex(disc, Pad.Cursor, s * 0.2f, Color.white);
             }
             GUI.color = Color.white;
+        }
+
+        // ---- Legend ----
+        const float KeySize = 0.0255f;   // of the screen height; the prompts use 0.034
+
+        static float KeyWidth(string k, float h)
+        {
+            if (k.Length == 1 || k[0] == '+') return h;
+            text.fontSize = Mathf.RoundToInt(h * 0.62f);
+            return Mathf.Round(Mathf.Max(h * 1.4f, text.CalcSize(new GUIContent(k)).x + h * 0.7f));
+        }
+
+        static void LegendKey(string k, Rect r)
+        {
+            float h = r.height, half = h / 2;
+            GUI.color = new Color(0.24f, 0.24f, 0.27f, 0.95f);
+            // A circle, pulled apart in the middle for longer names.
+            GUI.DrawTextureWithTexCoords(new Rect(r.x, r.y, half, h), dot, new Rect(0, 0, 0.5f, 1));
+            if (r.width > h) GUI.DrawTexture(new Rect(r.x + half, r.y, r.width - h, h), Texture2D.whiteTexture);
+            GUI.DrawTextureWithTexCoords(new Rect(r.xMax - half, r.y, half, h), dot, new Rect(0.5f, 0, 0.5f, 1));
+            if (k[0] == '+')
+            {
+                float arm = Mathf.Round(h * 0.24f), len = Mathf.Round(h * 0.7f);
+                float x = Mathf.Round(r.center.x - arm / 2), y = Mathf.Round(r.center.y - arm / 2), side = Mathf.Round((len - arm) / 2);
+                bool up = k == Legend.DPadUp;
+                GUI.color = up ? new Color(1, 1, 1, 0.4f) : Color.white;
+                GUI.DrawTexture(new Rect(x - side, y, arm + side * 2, arm), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(x, y + arm, arm, side), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.DrawTexture(new Rect(x, y - side, arm, side), Texture2D.whiteTexture);
+                return;
+            }
+            text.fontSize = Mathf.RoundToInt(h * (k.Length > 1 ? 0.62f : 0.76f));
+            GUI.color = k.Length > 1 ? Color.white : Tint(k);
+            GUI.Label(r, k, text);
+        }
+
+        static void Keys()
+        {
+            Legend.Update();
+            var lines = Legend.Lines;
+            if (lines.Count == 0) return;
+            float sh = Screen.height, h = Mathf.Round(sh * KeySize), gap = Mathf.Round(h * 0.3f), step = h + gap, margin = Mathf.Round(sh * 0.012f);
+            label.fontSize = Mathf.RoundToInt(h * 0.82f);
+
+            float keys = 0f, words = 0f;
+            foreach (var l in lines)
+            {
+                float w = -gap;
+                foreach (var k in l.Keys) w += KeyWidth(k, h) + gap;
+                keys = Mathf.Max(keys, w);
+                words = Mathf.Max(words, label.CalcSize(new GUIContent(l.Label)).x);
+            }
+            float width = gap + keys + gap * 1.5f + words + gap * 2, height = lines.Count * step + gap;
+            float top = Mathf.Round(sh - margin - Legend.Floor(margin + width) - height);
+            GUI.color = new Color(0.04f, 0.04f, 0.05f, 0.55f);
+            GUI.DrawTexture(new Rect(margin, top, width, height), Texture2D.whiteTexture);
+
+            float y = top + gap;
+            foreach (var l in lines)
+            {
+                float w = -gap;
+                foreach (var k in l.Keys) w += KeyWidth(k, h) + gap;
+                float x = margin + gap + Mathf.Round((keys - w) / 2);
+                foreach (var k in l.Keys) { float kw = KeyWidth(k, h); LegendKey(k, new Rect(x, y, kw, h)); x += kw + gap; }
+                GUI.color = new Color(0.98f, 0.94f, 0.8f);
+                GUI.Label(new Rect(margin + gap + keys + gap * 1.5f, y, words + gap, h), l.Label, label);
+                y += step;
+            }
         }
 
         static void Key(string s, Rect r, bool lit)
