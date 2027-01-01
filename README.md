@@ -1,43 +1,134 @@
-# battleheart-legacy-gamepad
+<div align="center">
 
-BepInEx 5 plugin that adds XInput controller support to Battleheart Legacy. No game files are modified.
+# Battleheart Legacy Gamepad
+
+Play Battleheart Legacy with an Xbox (XInput) controller.
+
+[![Release](https://img.shields.io/github/v/release/FadedAtlas/battleheart-legacy-gamepad?style=for-the-badge)](https://github.com/FadedAtlas/battleheart-legacy-gamepad/releases/latest)
+[![Release workflow](https://img.shields.io/github/actions/workflow/status/FadedAtlas/battleheart-legacy-gamepad/release.yml?style=for-the-badge&label=release%20build)](https://github.com/FadedAtlas/battleheart-legacy-gamepad/actions/workflows/release.yml)
+[![License](https://img.shields.io/github/license/FadedAtlas/battleheart-legacy-gamepad?style=for-the-badge)](LICENSE)
+
+[Install](#install) · [Controls](#controls) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Build](#build)
+
+<img src="docs/combat.jpg" width="800" alt="A targeted training dummy, with the available buttons listed in the bottom left corner">
+
+</div>
+
+## What is this?
+
+An unofficial [BepInEx](https://github.com/BepInEx/BepInEx) plugin that adds controller support to the Steam version of Battleheart Legacy. It covers walking, combat, conversations, shops, menus and the world map, and includes a letter picker for naming your character. No game files are modified.
+
+Button prompts appear in the game, and a list in the bottom left corner shows what you can press at the moment. Greyed-out buttons do nothing at the moment.
+
+| World map | Inventory |
+|---|---|
+| ![World map with button list](docs/map.jpg) | ![Inventory with button list](docs/inventory.jpg) |
+
+## Install
+
+1. Download the zip from the [latest release](https://github.com/FadedAtlas/battleheart-legacy-gamepad/releases/latest). BepInEx is included.
+2. Close the game and extract the zip into the game folder, next to `BHLegacy.exe`. To find the folder in Steam, right-click the game and choose **Manage > Browse local files**.
+3. **Linux only:** set this launch option in Steam, under **Properties > General**:
+
+   ```
+   WINEDLLOVERRIDES="winhttp=n,b" %command%
+   ```
+
+4. Connect the controller and start the game. If Steam Input is on, choose a **Gamepad** layout.
+
+Tested on Windows, on Linux through Proton, and on an Android handheld running the Steam version through DroidDeck.
+
+**Updating:** extract the new zip over the old files, but skip `BepInEx/config/bhl.gamepad.cfg` to keep your settings.
+
+## Controls
+
+### Walking and combat
+
+| Control | Action |
+|---|---|
+| Left stick | Move |
+| A | Select or attack the marked target; talk, open or trade with a selected NPC or chest |
+| RT or D-pad right | Target an enemy, or switch to the next one |
+| Tap LT, L3 (press left stick) or D-pad down | Clear target |
+| X, Y, B, RB | Skills 1-4 |
+| Hold LT + X, Y, B, RB | Skills 5-8 |
+| LB | Potion |
+| Right stick, then A or R3 (press right stick) | Move a free cursor, then click |
+| D-pad up | Spend level-up points |
+| Back / Start | Inventory / pause |
+
+### Conversations and menus
 
 | Where | Control | Action |
 |---|---|---|
-| Walking | Left stick | Move |
-| | A | Select or attack the marked target; talk, open or trade with a selected NPC or chest |
-| | RT or D-pad right | Next enemy |
-| | X, Y, B, RB | Skills 1-4 (hold LT for 5-8) |
-| | LB | Potion |
-| | Tap LT, L3 or D-pad down | Clear target |
-| | Right stick, then A or R3 | Free cursor and click |
-| | D-pad up | Spend level-up points |
-| | Back / Start | Inventory / pause |
-| Dialogue | Stick or D-pad, A | Preview a reply, then say it |
-| Menus | Left stick or D-pad | Move the cursor / jump between buttons |
+| Conversation | Left stick or D-pad | Highlight a reply |
+| | A | Preview the reply, then say it |
+| Menus | Left stick / D-pad | Move the cursor / jump between buttons |
 | | A / B | Click (hold to drag) / back |
 | | Right stick | Scroll lists |
 | | LB, RB | Inventory tabs, or Buy / Sell at a merchant |
-| Name entry | A on the name | Open the letter picker |
-| | Stick or D-pad, A | Choose a letter, type it |
-| | X / Y | Delete / shift |
-| | Start / B | Done (moves to Okay) / close the picker |
+
+### World map and name entry
+
+| Where | Control | Action |
+|---|---|---|
 | World map | Left stick, A | Travel, enter the location |
 | | Y or Back / Start | Inventory / options |
+| Name entry | A on the name | Open the letter picker |
+| | Left stick or D-pad, A | Choose a letter, type it |
+| | X / Y | Delete / shift |
+| | Start / B | Finish and move to the Okay button / close the picker |
 
-A small list in the bottom left corner shows which buttons you can use at the moment; a greyed-out line has nothing to do right now. Set `ShowLegend = false` in the config to hide it.
+## Settings
 
-Settings are in `BepInEx/config/bhl.gamepad.cfg`, which can be edited before the first run (in this repo: `dist/BepInEx/config/bhl.gamepad.cfg`). When updating, skip that file to keep your settings. If it is missing, the plugin creates it with the defaults.
+Edit `BepInEx/config/bhl.gamepad.cfg` in the game folder, before or after the first run. If the file is missing, the plugin creates it with the defaults.
 
-`IgnoreMouseClicksFromTriggers` (on by default) keeps LT and RT working as gamepad buttons and only drops the extra mouse clicks that Steam Input's keyboard/mouse layouts send together with them; without it, targeting with RT also walks to the hidden cursor. Set it to `false` to let those clicks through.
+| Setting | Default | What it does |
+|---|---|---|
+| `ShowPrompts` | `true` | Draws button prompts in the game |
+| `ShowLegend` | `true` | Lists the buttons you can use in the bottom left corner |
+| `DeadZone` | `0.24` | Stick dead zone, 0.05 to 0.9 |
+| `CursorSpeed` | `0.9` | Menu cursor speed in screen heights per second, 0.2 to 3 |
+| `IgnoreMouseClicksFromTriggers` | `true` | Drops the mouse clicks that Steam's keyboard/mouse layouts send with LT and RT |
+| `IgnoreKeysFromButtons` | `true` | Drops the keyboard keys those layouts send with the buttons |
 
-`IgnoreKeysFromButtons` (on by default) does the same for the keyboard keys those layouts send with the buttons. Without it, the D-pad accepts replies in conversations instead of only highlighting them, because it also sends the keys 1-4.
+Leave the last two on unless you want Steam's extra clicks and key presses to reach the game. With them off, pressing RT to target an enemy can also make your character walk away, and the D-pad can pick a reply when you only meant to highlight it.
 
-Install: extract the zip from the Releases page into the game folder, next to `BHLegacy.exe`, or copy the contents of `dist/` there (including the hidden `.doorstop_version`). Then set the Steam launch option `WINEDLLOVERRIDES="winhttp=n,b" %command%` (Linux only).
+## Troubleshooting
 
-Uninstall: delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `changelog.txt` and `BepInEx/` from the game folder, then clear the launch option. If you use other BepInEx mods, delete only `BepInEx/plugins/BHLGamepad.dll` and `BepInEx/config/bhl.gamepad.cfg`.
+| Problem | What to check |
+|---|---|
+| No `BepInEx/LogOutput.log` after starting the game | BepInEx did not start. Check that `winhttp.dll` is next to `BHLegacy.exe` and, on Linux, that the launch option is set. If there is a `preloader_*.log` file in the game folder, BepInEx crashed and the file says why. |
+| `Access to the path ... is denied` in `preloader_*.log` | The game cannot write to the `BepInEx` folder. Fix the folder's owner or permissions. This can happen on Android after copying files with adb. |
+| The right stick moves the normal mouse pointer | Steam is using a keyboard/mouse layout and hides the controller. Switch it to a **Gamepad** layout. |
+| The log exists, but the controller does nothing | Look for `Controller connected in XInput slot` in the log. If it is missing, try turning Steam Input on or off for the game. |
 
-Build: `dotnet build -c Release -p:BepInExCore=<path to BepInEx/core>`
+## Uninstall
+
+Delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `changelog.txt` and `BepInEx/` from the game folder, then clear the launch option.
+
+If you use other BepInEx mods, delete only `BepInEx/plugins/BHLGamepad.dll` and `BepInEx/config/bhl.gamepad.cfg`.
+
+## Build
+
+You need the .NET SDK and an installed copy of the game, because the plugin compiles against the game's own files:
+
+```
+dotnet build -c Release -p:GameDir="<game folder>" -p:BepInExCore="<path to BepInEx/core>"
+```
+
+The plugin is written to `bin/Release/net35/BHLGamepad.dll`. You can leave out `BepInExCore` if BepInEx is installed in the game folder.
+
+```
+battleheart-legacy-gamepad/
+├── .github/workflows/   publishes dist/ as a release when a version tag is pushed
+├── dist/                files to copy into the game folder: BepInEx, the plugin, its settings
+├── docs/                screenshots
+├── src/                 plugin source
+├── BHLGamepad.csproj
+├── LICENSE
+└── README.md
+```
 
 ## License
 
@@ -45,4 +136,4 @@ Copyright (C) 2026 FadedAtlas. Licensed under the [GNU LGPL](LICENSE), version 2
 
 `dist/` also contains BepInEx and its libraries, which keep their own licenses; see [`dist/BepInEx/licenses`](dist/BepInEx/licenses/README.txt).
 
-Unofficial mod, not affiliated with the makers of Battleheart Legacy.
+Unofficial mod, not affiliated with the makers of Battleheart Legacy. The screenshots show the game's own artwork, which belongs to its owners and is not covered by this license.
