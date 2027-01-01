@@ -45,5 +45,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" battleheart-legacy-gamepad-*.zip --verify-tag --title "$GITHUB_REF_NAME" \
-            --notes "Extract the zip into the game folder, next to \`BHLegacy.exe\`. When updating, skip \`BepInEx/config/bhl.gamepad.cfg\` to keep your settings. See the README for the launch option and controls."
+          cat > notes.md <<'EOF'
+          - **Install:** extract the zip into the game folder, next to `BHLegacy.exe`.
+          - **Update:** skip `BepInEx/config/bhl.gamepad.cfg` to keep your settings.
+          - **Linux launch option and controls:** see the [README](https://github.com/FadedAtlas/battleheart-legacy-gamepad#readme).
+          EOF
+          gh release create "$GITHUB_REF_NAME" battleheart-legacy-gamepad-*.zip --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
