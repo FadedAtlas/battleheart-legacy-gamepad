@@ -137,3 +137,7 @@ Copyright (C) 2026 FadedAtlas. Licensed under the [GNU LGPL](LICENSE), version 2
 `dist/` also contains BepInEx and its libraries, which keep their own licenses; see [`dist/BepInEx/licenses`](dist/BepInEx/licenses/README.txt).
 
 Unofficial mod, not affiliated with the makers of Battleheart Legacy. The screenshots show the game's own artwork, which belongs to its owners and is not covered by this license.
+
+---
+
+Sending love to Mika Mobile, love your games ♥️
