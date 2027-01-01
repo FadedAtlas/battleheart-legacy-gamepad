@@ -90,10 +90,10 @@ namespace BHLGamepad
             return Mathf.Round(Mathf.Max(h * 1.4f, text.CalcSize(new GUIContent(k)).x + h * 0.7f));
         }
 
-        static void LegendKey(string k, Rect r)
+        static void LegendKey(string k, Rect r, float alpha)
         {
             float h = r.height, half = h / 2;
-            GUI.color = new Color(0.24f, 0.24f, 0.27f, 0.95f);
+            GUI.color = new Color(0.24f, 0.24f, 0.27f, 0.95f * alpha);
             // A circle, pulled apart in the middle for longer names.
             GUI.DrawTextureWithTexCoords(new Rect(r.x, r.y, half, h), dot, new Rect(0, 0, 0.5f, 1));
             if (r.width > h) GUI.DrawTexture(new Rect(r.x + half, r.y, r.width - h, h), Texture2D.whiteTexture);
@@ -103,15 +103,17 @@ namespace BHLGamepad
                 float arm = Mathf.Round(h * 0.24f), len = Mathf.Round(h * 0.7f);
                 float x = Mathf.Round(r.center.x - arm / 2), y = Mathf.Round(r.center.y - arm / 2), side = Mathf.Round((len - arm) / 2);
                 bool up = k == Legend.DPadUp;
-                GUI.color = up ? new Color(1, 1, 1, 0.4f) : Color.white;
+                GUI.color = up ? new Color(1, 1, 1, 0.4f * alpha) : new Color(1, 1, 1, alpha);
                 GUI.DrawTexture(new Rect(x - side, y, arm + side * 2, arm), Texture2D.whiteTexture);
                 GUI.DrawTexture(new Rect(x, y + arm, arm, side), Texture2D.whiteTexture);
-                GUI.color = Color.white;
+                GUI.color = new Color(1, 1, 1, alpha);
                 GUI.DrawTexture(new Rect(x, y - side, arm, side), Texture2D.whiteTexture);
                 return;
             }
             text.fontSize = Mathf.RoundToInt(h * (k.Length > 1 ? 0.62f : 0.76f));
-            GUI.color = k.Length > 1 ? Color.white : Tint(k);
+            var c = k.Length > 1 ? Color.white : Tint(k);
+            c.a *= alpha;
+            GUI.color = c;
             GUI.Label(r, k, text);
         }
 
@@ -141,9 +143,9 @@ namespace BHLGamepad
             {
                 float w = -gap;
                 foreach (var k in l.Keys) w += KeyWidth(k, h) + gap;
-                float x = margin + gap + Mathf.Round((keys - w) / 2);
-                foreach (var k in l.Keys) { float kw = KeyWidth(k, h); LegendKey(k, new Rect(x, y, kw, h)); x += kw + gap; }
-                GUI.color = new Color(0.98f, 0.94f, 0.8f);
+                float x = margin + gap + Mathf.Round((keys - w) / 2), alpha = l.Dim ? 0.4f : 1f;
+                foreach (var k in l.Keys) { float kw = KeyWidth(k, h); LegendKey(k, new Rect(x, y, kw, h), alpha); x += kw + gap; }
+                GUI.color = new Color(0.98f, 0.94f, 0.8f, alpha);
                 GUI.Label(new Rect(margin + gap + keys + gap * 1.5f, y, words + gap, h), l.Label, label);
                 y += step;
             }

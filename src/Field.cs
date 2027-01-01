@@ -149,13 +149,25 @@ namespace BHLGamepad
             g.attackReticleRend.enabled = true;
 
             // Pressing A again on the same target walks over to it.
-            if (!changed && !moving && !g.movementLocked && g.playerAgent.enabled && g.playerState != CharacterState.special
-                && (!foe || Vector3.Distance(g.playerTransform.position, t.myTransform.position) > g.DB.attackRange))
+            if (!changed && !moving && CanWalkTo(g, t))
             {
                 g.movementCommandInProgress = true;
                 g.reticleFade = true;   // the clicked spot is no longer where we are going
                 g.playerAgent.SetDestination(t.myTransform.position);
             }
+        }
+
+        static bool CanWalkTo(MotherBrain_Ground g, Target t)
+        {
+            return !g.movementLocked && g.playerAgent.enabled && g.playerState != CharacterState.special
+                && (!Attackable(g, t) || Vector3.Distance(g.playerTransform.position, t.myTransform.position) > g.DB.attackRange);
+        }
+
+        /// <summary>Whether A would walk over to the current target.</summary>
+        public static bool CanApproach(MotherBrain_Ground g)
+        {
+            var t = g.playerTarget;
+            return t && (!Candidate || Candidate == t) && (Candidate || !Attackable(g, t) || g.validTarget(t)) && CanWalkTo(g, t);
         }
 
         // The right-click branch of PlayerInput, but also allowed while attacking: standing next to a foe the

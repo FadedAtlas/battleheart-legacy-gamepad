@@ -25,7 +25,7 @@ BepInEx 5 plugin that adds XInput controller support to Battleheart Legacy. No g
 | World map | Left stick, A | Travel, enter the location |
 | | Y or Back / Start | Inventory / options |
 
-A small list in the bottom left corner shows which buttons you can use at the moment. Set `ShowLegend = false` in the config to hide it.
+A small list in the bottom left corner shows which buttons you can use at the moment; a greyed-out line has nothing to do right now. Set `ShowLegend = false` in the config to hide it.
 
 Settings are in `BepInEx/config/bhl.gamepad.cfg`, which can be edited before the first run (in this repo: `dist/BepInEx/config/bhl.gamepad.cfg`). When updating, skip that file to keep your settings. If it is missing, the plugin creates it with the defaults.
 

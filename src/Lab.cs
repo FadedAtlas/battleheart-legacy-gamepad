@@ -88,13 +88,20 @@ namespace BHLGamepad
                         if (UnityEngine.AI.NavMesh.SamplePosition(t.myTransform.position + Vector3.back * 4f, out h, 8f, g.playerAgent.areaMask)) g.playerAgent.Warp(h.position);
                     }
             }
+            else if (a[0] == "twin")   // a second copy of the current enemy, a few steps away
+            {
+                var g = Pad.Ground; var t = g.playerTarget;
+                var copy = (Target)UnityEngine.Object.Instantiate(t, t.transform.position + Vector3.forward * 4f, t.transform.rotation);
+                copy.name = "Twin";
+                var list = new System.Collections.Generic.List<Target>(g.targetArray); list.Add(copy); g.targetArray = list.ToArray();
+            }
             else if (a[0] == "heal") { foreach (var t in Pad.Ground.targetArray) if (t && t.hostile && t.health > 0f) t.health = float.Parse(a[1]); }
             else if (a[0] == "shot") ScreenCapture.CaptureScreenshot(a[1]);
             else if (a[0] == "dump")
             {
                 var g = Pad.Ground;
                 string t = "scene=" + SceneManager.GetActiveScene().name + " ctx=" + Pad.Context + " using=" + Pad.Using + " cursor=" + Pad.Cursor + " on=" + Pad.CursorOn + " picker=" + NamePad.On + " key=" + NamePad.Row + "/" + NamePad.Col + " up=" + NamePad.Upper + " name=[" + NamePad.Text + "]";
-                t += " legend=["; foreach (var l in Legend.Lines) t += string.Join("/", l.Keys) + ":" + l.Label + "; "; t += "]";
+                t += " legend=["; foreach (var l in Legend.Lines) t += string.Join("/", l.Keys) + ":" + l.Label + (l.Dim ? "(dim)" : "") + "; "; t += "]";
                 var fi = UnityEngine.Object.FindObjectOfType<MotherBrain_FileIO>();
                 Vector2 nb; if (fi) t += " page=" + Priv.Get<int>(fi, "currentPage") + " label=[" + fi.PCNameText.text + "] box=" + (Pad.NameBox(out nb) ? nb.ToString() : "-") + " saved=[" + Priv.Get<Database>(fi, "DB").playerName + "] slots=" + fi.totalSaveSlots;
                 if (g && Pad.Context == Ctx.Talk && g.playerTarget && g.actionBarState == ActionBarState.talk)
