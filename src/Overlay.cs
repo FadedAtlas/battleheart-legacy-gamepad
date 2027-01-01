@@ -178,9 +178,20 @@ namespace BHLGamepad
             float aw = (w + gap) / n, ay = y0 + rows * step;
             for (int i = 0; i < n; i++)
             {
+                var r = new Rect(x0 + i * aw, ay, aw - gap, key);
+                bool start = i == 3;
                 text.fontSize = Mathf.RoundToInt(key * 0.42f);
-                Key(NamePad.Actions[i], new Rect(x0 + i * aw, ay, aw - gap, key), i == NamePad.Action);
-                string b = i == 0 ? "Y" : i == 2 ? "X" : i == 3 ? "ST" : null;
+                Key(start ? "" : NamePad.Actions[i], r, i == NamePad.Action);
+                if (start)
+                {
+                    // Too long for a round badge, so it gets the legend's wide one and the word moves over.
+                    float bh = Mathf.Round(h * KeySize), bw = KeyWidth("START", bh);
+                    var badge = new Rect(Mathf.Round(r.x + gap), Mathf.Round(r.center.y - bh / 2), bw, bh);
+                    text.fontSize = Mathf.RoundToInt(key * 0.42f);
+                    GUI.Label(Rect.MinMaxRect(badge.xMax, r.y, r.xMax, r.yMax), NamePad.Actions[i], text);
+                    LegendKey("START", badge, 1f);
+                }
+                string b = i == 0 ? "Y" : i == 2 ? "X" : null;
                 if (b != null) Badge(b, new Vector2(x0 + i * aw + key * 0.4f, h - ay - key / 2), 1f);
             }
         }

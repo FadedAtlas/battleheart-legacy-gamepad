@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace BHLGamepad
 {
-    [BepInPlugin("bhl.gamepad", "Battleheart Legacy Gamepad", "1.1.0")]
+    [BepInPlugin("bhl.gamepad", "Battleheart Legacy Gamepad", "1.1.1")]
     public class Plugin : BaseUnityPlugin
     {
         public static ManualLogSource Log;
