@@ -33,6 +33,8 @@ jobs:
               got = m.group(1) if m else "not found"
               print(f"{name}: {got}")
               bad |= got != want
+          if not re.search(rf"^## {re.escape(want)}\n+\S", text("CHANGELOG.md"), re.M):
+              sys.exit(f"CHANGELOG.md has no section for {want}. Add it and tag again.")
           if bad: sys.exit(f"The tag says {want}. Update the files above, rebuild the DLL into dist/ and tag again.")
           PY
 
@@ -49,5 +51,9 @@ jobs:
           - **Install:** extract the zip into the game folder, next to `BHLegacy.exe`.
           - **Update:** skip `BepInEx/config/bhl.gamepad.cfg` to keep your settings.
           - **Linux launch option and controls:** see the [README](https://github.com/FadedAtlas/battleheart-legacy-gamepad#readme).
+
+          ## Changes
+
           EOF
+          awk -v want="${GITHUB_REF_NAME#v}" '/^## /{on = $2 == want; next} on' CHANGELOG.md | sed '/./,$!d' >> notes.md
           gh release create "$GITHUB_REF_NAME" battleheart-legacy-gamepad-*.zip --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
