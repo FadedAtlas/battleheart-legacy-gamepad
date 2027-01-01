@@ -59,15 +59,16 @@ namespace BHLGamepad
             Poll();
             return Using ? (Vector3)Cursor : Input.mousePosition;
         }
-        public static bool GetKey(string k) { return Input.GetKey(k); }
+        public static bool GetKey(string k) { Poll(); return RealKeys.Get(k).Held; }
         // The game casts on key release; reporting the release on press makes the pad respond at once.
-        public static bool GetKeyUp(string k) { Poll(); return Input.GetKeyUp(k) || down.Contains(k); }
-        public static bool GetKeyDown(string k) { Poll(); return Input.GetKeyDown(k) || down.Contains(k); }
+        public static bool GetKeyUp(string k) { Poll(); return RealKeys.Get(k).Released || down.Contains(k); }
+        public static bool GetKeyDown(string k) { Poll(); return RealKeys.Get(k).Pressed || down.Contains(k); }
         public static bool GetKeyDown(KeyCode k)
         {
             Poll();
             if (NamePad.On) return false;   // Enter would confirm the name while it is being written
-            return Input.GetKeyDown(k) || (k == KeyCode.Escape && escape);
+            if (k == KeyCode.Escape) return RealKeys.Get("escape").Pressed || escape;
+            return Input.GetKeyDown(k);
         }
 
         static Vector2 Stick(short x, short y)
@@ -93,6 +94,7 @@ namespace BHLGamepad
             if (!Application.isFocused) cur = default(PadState);
 #endif
             RealMouse.Step(connected && Plugin.IgnoreMouseClicksFromTriggers.Value, cur.LT > 20 || cur.RT > 20);
+            RealKeys.Step(connected && Plugin.IgnoreKeysFromButtons.Value, cur.Buttons != 0 || cur.LT > 20 || cur.RT > 20);
             Left = Stick(cur.LX, cur.LY);
             Right = Stick(cur.RX, cur.RY);
 
@@ -465,6 +467,64 @@ namespace BHLGamepad
                 else if (phase[b] == Phase.Blocked && !raw) phase[b] = Phase.Up;
                 on[b] = phase[b] == Phase.Passed;
                 if (on[b]) frames[b]++;
+            }
+        }
+    }
+
+    /// <summary>Real keyboard keys, minus the ones Steam Input sends together with a pad button.</summary>
+    static class RealKeys
+    {
+        internal enum Phase { Up, Waiting, Passed, Blocked }
+
+        public class Key
+        {
+            public bool Held, Pressed, Released;
+            internal string Name;
+            internal Phase State;
+            internal int Frames;
+            internal float Since;
+        }
+
+        static readonly Dictionary<string, Key> keys = new Dictionary<string, Key>();
+        static float padTime = -1f;
+
+        static RealKeys()
+        {
+            // Every key the redirected game code asks for by name, and Escape.
+            foreach (var n in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "q", "c", "i", "escape" })
+                keys[n] = new Key { Name = n };
+        }
+
+        public static Key Get(string k) { return keys[k]; }
+
+        public static void Step(bool filter, bool pad)
+        {
+            float now = Time.unscaledTime;
+            if (pad) padTime = now;
+            foreach (var k in keys.Values)
+            {
+                bool raw = Input.GetKey(k.Name), was = k.Held;
+                if (!filter)
+                {
+                    k.Held = raw; k.Pressed = Input.GetKeyDown(k.Name); k.Released = Input.GetKeyUp(k.Name);
+                    k.State = raw ? Phase.Passed : Phase.Up;
+                    continue;
+                }
+
+                var s = k.State;
+                if (s != Phase.Waiting && s != Phase.Up && !raw) s = Phase.Up;
+                else if (s == Phase.Up && (raw || Input.GetKeyDown(k.Name))) { s = Phase.Waiting; k.Since = now; k.Frames = 0; }
+                // The key can arrive just before its button, so a new press is held back briefly.
+                // Once blocked it stays blocked until released, because the game acts on the release.
+                if (s == Phase.Waiting)
+                {
+                    if (now - padTime < 0.15f) s = Phase.Blocked;
+                    else if (++k.Frames > 2 && now - k.Since >= 0.06f) s = Phase.Passed;
+                }
+                k.State = s;
+                k.Held = s == Phase.Passed;
+                k.Pressed = k.Held && !was;
+                k.Released = was && !k.Held;
             }
         }
     }

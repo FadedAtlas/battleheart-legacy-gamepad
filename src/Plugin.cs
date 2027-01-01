@@ -13,12 +13,12 @@ using UnityEngine;
 
 namespace BHLGamepad
 {
-    [BepInPlugin("bhl.gamepad", "Battleheart Legacy Gamepad", "1.0.0")]
+    [BepInPlugin("bhl.gamepad", "Battleheart Legacy Gamepad", "1.0.1")]
     public class Plugin : BaseUnityPlugin
     {
         public static ManualLogSource Log;
         public static ConfigEntry<float> DeadZone, CursorSpeed;
-        public static ConfigEntry<bool> ShowPrompts, IgnoreMouseClicksFromTriggers;
+        public static ConfigEntry<bool> ShowPrompts, IgnoreMouseClicksFromTriggers, IgnoreKeysFromButtons;
 
         void Awake()
         {
@@ -32,6 +32,12 @@ namespace BHLGamepad
                 + "with the right stick, and holding LT for skills 5-8 clears your target.\n"
                 + "true = ignore those extra clicks, so this does not happen. LT and RT still work as gamepad buttons.\n"
                 + "false = let the clicks through.");
+            IgnoreKeysFromButtons = Config.Bind("Buttons", "IgnoreKeysFromButtons", true,
+                "With a keyboard/mouse controller layout in Steam, gamepad buttons also send keyboard keys, for example\n"
+                + "the D-pad sends 1-4. So when you press the D-pad while talking to someone, a reply is accepted right away\n"
+                + "instead of only being highlighted, because the same keys pick replies (and use skills in combat).\n"
+                + "true = ignore keys that arrive together with a gamepad button, so this does not happen. A real keyboard still works.\n"
+                + "false = let the keys through.");
 
             var h = new Harmony("bhl.gamepad");
             Patches.Apply(h);

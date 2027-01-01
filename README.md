@@ -29,6 +29,8 @@ Settings are in `BepInEx/config/bhl.gamepad.cfg`, which can be edited before the
 
 `IgnoreMouseClicksFromTriggers` (on by default) keeps LT and RT working as gamepad buttons and only drops the extra mouse clicks that Steam Input's keyboard/mouse layouts send together with them; without it, targeting with RT also walks to the hidden cursor. Set it to `false` to let those clicks through.
 
+`IgnoreKeysFromButtons` (on by default) does the same for the keyboard keys those layouts send with the buttons. Without it, the D-pad accepts replies in conversations instead of only highlighting them, because it also sends the keys 1-4.
+
 Install: extract the zip from the Releases page into the game folder, next to `BHLegacy.exe`, or copy the contents of `dist/` there (including the hidden `.doorstop_version`). Then set the Steam launch option `WINEDLLOVERRIDES="winhttp=n,b" %command%` (Linux only).
 
 Uninstall: delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `changelog.txt` and `BepInEx/` from the game folder, then clear the launch option. If you use other BepInEx mods, delete only `BepInEx/plugins/BHLGamepad.dll` and `BepInEx/config/bhl.gamepad.cfg`.
